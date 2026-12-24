@@ -153,7 +153,8 @@ async function go(){
   if(current.id==="WA"){url+="?"+new URLSearchParams({field_doc_number_value:val("docid"),field_first_name_value:val("first"),field_last_name_value:val("last")});}
   const entered=current.fields.map(f=>val(f)?FIELDS[f][0].replace(" (optional)","")+": "+val(f):"").filter(Boolean).join(" · ");
   results.innerHTML="<h3>"+m[0]+"</h3><p>"+m[2]+"</p>"+(entered?"<p class=note>You entered: "+entered+"</p>":"")+
-   "<p><a target=_blank rel=noopener href=\""+url+"\">Open the official locator</a></p>";
+   "<p><a target=_blank rel=noopener href=\""+url+"\">Open the official locator</a>"+
+   (entered?" &nbsp;<button onclick=\"navigator.clipboard.writeText('"+entered.replace(/'/g,"")+"');this.textContent='Copied'\" style=\"background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer\">Copy details</button>":"")+"</p>";
   results.style.display="block";return;
  }
  const f=val("first").toUpperCase(),l=val("last").toUpperCase(),id=val("docid");
