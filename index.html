@@ -80,6 +80,7 @@ th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.
 <div>
 <div class="fields" id="fields"></div>
 <button class="go" onclick="go()">Search</button>
+<button class="go" style="background:var(--teal)" onclick="sendAgent()">Send to Agent</button>
 <p class="note" id="msg"></p>
 </div></div></div>
 
@@ -133,7 +134,14 @@ function renderFields(){
   `<div><label>${FIELDS[f][0]}</label><input id="f_${f}" placeholder="${FIELDS[f][1]}" autocomplete="off"></div>`).join("");
  results.style.display="none";msg.textContent="";
 }
-function pick(id){current=AGENCIES.find(a=>a.id===id);renderAgencies();renderFields();
+function pick(id){current=AGENCIES.find(a=>a.id===id);function sendAgent(){
+ const entered=current.fields.map(f=>val(f)?FIELDS[f][0].replace(" (optional)","")+": "+val(f):"").filter(Boolean).join("\n");
+ const subject="LOCATOR SEARCH: "+current.name;
+ const body="Agency: "+current.name+"\n"+entered+"\n\nPlease run this search and reply in chat with custody status, facility, and ID or booking number.";
+ window.location.href="mailto:mattiweingarten@muse.ai?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ msg.textContent="Opening your mail app with the search addressed to your agent. Hit send and the result will come back in chat.";
+}
+renderAgencies();renderFields();
 setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-US",{hour12:false});},1000);}
 function val(f){const el=document.getElementById("f_"+f);return el?el.value.trim():"";}
 const cache={};
@@ -171,6 +179,13 @@ async function go(){
    :"<tr><td>"+r[1]+" "+r[2]+" "+r[0]+"</td><td>"+r[3]+"</td><td>"+r[5]+"</td><td>In custody</td><td>Approx age "+r[4]+"</td></tr>").join("");
  results.innerHTML="<table><tr><th>Name</th><th>ID</th><th>Facility / Location</th><th>Status</th><th>Detail</th></tr>"+rows+"</table>"+
   (hits.length===50?"<p class=note>Showing first 50. Add a first name or ID to narrow.</p>":"");
+}
+function sendAgent(){
+ const entered=current.fields.map(f=>val(f)?FIELDS[f][0].replace(" (optional)","")+": "+val(f):"").filter(Boolean).join("\n");
+ const subject="LOCATOR SEARCH: "+current.name;
+ const body="Agency: "+current.name+"\n"+entered+"\n\nPlease run this search and reply in chat with custody status, facility, and ID or booking number.";
+ window.location.href="mailto:mattiweingarten@muse.ai?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ msg.textContent="Opening your mail app with the search addressed to your agent. Hit send and the result will come back in chat.";
 }
 renderAgencies();renderFields();
 setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-US",{hour12:false});},1000);
