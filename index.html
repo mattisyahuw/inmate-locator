@@ -3,30 +3,66 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Command</title>
 <style>
-:root{--ink:#22201c;--muted:#6f6a5e;--line:#e3ddd0;--accent:#8C4C31}
-*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#f6f4ef;color:var(--ink)}
-.wrap{max-width:980px;margin:0 auto;padding:32px 20px}
-h1{margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
-h2{margin:0 0 14px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+:root{--ink:#e8e6e1;--muted:#9a958a;--line:rgba(255,255,255,.14);--accent:#ff7a2f;--teal:#3fd8c2;--panel:rgba(24,24,26,.78)}
+*{box-sizing:border-box}
+body{font-family:system-ui;margin:0;color:var(--ink);min-height:100vh;
+background:
+ radial-gradient(900px 500px at 75% 20%,rgba(63,216,194,.10),transparent 60%),
+ radial-gradient(800px 600px at 15% 85%,rgba(255,122,47,.10),transparent 60%),
+ linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+ radial-gradient(1200px 800px at 50% 40%,#2a2c2e,#141516 75%);
+background-size:auto,auto,72px 72px,72px 72px,auto}
+.rail{position:fixed;left:0;top:0;bottom:0;width:74px;background:rgba(10,10,11,.92);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:18px 0;gap:26px;z-index:5}
+.rail .logo{font-weight:900;font-style:italic;font-size:1.3rem;color:#fff}
+.rail a{color:var(--muted);text-decoration:none;font-size:.68rem;text-align:center;line-height:1.5}
+.rail a span{display:block;font-size:1.15rem}
+.rail a.on{color:var(--teal)}
+.topbar{margin-left:74px;display:flex;gap:34px;align-items:center;padding:16px 30px;border-bottom:1px solid var(--line);background:rgba(12,12,13,.55);backdrop-filter:blur(8px);flex-wrap:wrap}
+.topbar .cell small{display:block;color:var(--muted);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase}
+.topbar .cell b{font-size:.95rem;letter-spacing:.04em}
+.topbar .clock{margin-left:auto;text-align:right}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 40px;margin-left:74px}
+@media(min-width:1200px){.wrap{margin-left:auto;margin-right:auto;padding-left:110px}}
+h1{margin:0 0 4px;font-size:1.9rem;letter-spacing:.02em}.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+h2{margin:0 0 14px;font-size:.78rem;text-transform:uppercase;letter-spacing:.24em;color:var(--muted)}
+h2::before{content:"✦ ";color:var(--accent)}
 .links{display:flex;flex-wrap:wrap;gap:12px}
-.link{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-weight:700;background:#fff}
-.link:hover{border-color:var(--accent)}
+.link{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-weight:700;background:rgba(255,255,255,.04)}
+.link:hover{border-color:var(--teal);color:var(--teal)}
 .agencies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.agency{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font:inherit;text-align:center}
-.agency:hover{border-color:var(--accent)}
-.agency.on{border-color:var(--accent);background:#faf1e8}
-.badge{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.03em}
-.agency b{font-size:.95rem;line-height:1.25}
-.agency small{color:var(--muted);font-size:.75rem}
+.agency{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;font:inherit;text-align:center;color:var(--ink)}
+.agency:hover{border-color:var(--teal)}
+.agency.on{border-color:var(--accent);background:rgba(255,122,47,.14);box-shadow:0 0 0 1px var(--accent),0 10px 26px rgba(255,122,47,.18)}
+.badge{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.95rem;border:2px solid rgba(255,255,255,.25)}
+.agency b{font-size:.95rem;line-height:1.25}.agency small{color:var(--muted);font-size:.75rem}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 5px}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:1rem}
-.go{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:15px 34px;font-weight:800;font-size:1rem;margin-top:18px;cursor:pointer}
-table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
-.note{color:var(--muted);font-size:.9rem}
-@media(max-width:640px){.fields{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
+label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin:0 0 6px}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:rgba(0,0,0,.35);color:var(--ink)}
+input:focus{outline:none;border-color:var(--teal)}
+.go{background:var(--accent);color:#161310;border:0;border-radius:9px;padding:15px 36px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.92rem;margin-top:18px;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.16em}
+.note{color:var(--muted);font-size:.9rem}a{color:var(--teal)}
+@media(max-width:700px){.rail{display:none}.topbar,.wrap{margin-left:0}.fields{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="rail"><div class="logo">CC</div>
+<a class="on" href="#"><span>▦</span>Command</a>
+<a href="https://mail.google.com" target="_blank" rel="noopener"><span>✉</span>Mail</a>
+<a href="https://login.salesforce.com" target="_blank" rel="noopener"><span>☁</span>Salesforce</a>
+<a href="https://calendar.google.com" target="_blank" rel="noopener"><span>▤</span>Calendar</a>
+<a href="#"><span>◎</span>Locator</a>
+<a href="#"><span>⚙</span>Settings</a></nav>
+<header class="topbar">
+<div class="cell"><small>Mission</small><b>ALEPH ADVOCACY</b></div>
+<div class="cell"><small>Operator</small><b>RABBI MATTI</b></div>
+<div class="cell"><small>Agencies</small><b>11 TRACKED</b></div>
+<div class="cell"><small>Status</small><b style="color:var(--teal)">● ONLINE</b></div>
+<div class="cell clock"><small>Local time</small><b id="clock">--:--:--</b></div>
+</header>
+<div class="wrap">
 <h1>Central Command</h1>
 <p class="sub">Email, Salesforce, and every agency locator in one place.</p>
 
@@ -95,7 +131,8 @@ function renderFields(){
   `<div><label>${FIELDS[f][0]}</label><input id="f_${f}" placeholder="${FIELDS[f][1]}" autocomplete="off"></div>`).join("");
  results.style.display="none";msg.textContent="";
 }
-function pick(id){current=AGENCIES.find(a=>a.id===id);renderAgencies();renderFields();}
+function pick(id){current=AGENCIES.find(a=>a.id===id);renderAgencies();renderFields();
+setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-US",{hour12:false});},1000);}
 function val(f){const el=document.getElementById("f_"+f);return el?el.value.trim():"";}
 const cache={};
 async function load(state){
@@ -133,4 +170,5 @@ async function go(){
   (hits.length===50?"<p class=note>Showing first 50. Add a first name or ID to narrow.</p>":"");
 }
 renderAgencies();renderFields();
+setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString("en-US",{hour12:false});},1000);
 </script></body></html>
