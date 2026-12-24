@@ -31,12 +31,14 @@ h2::before{content:"✦ ";color:var(--accent)}
 .links{display:flex;flex-wrap:wrap;gap:12px}
 .link{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-weight:700;background:rgba(255,255,255,.04)}
 .link:hover{border-color:var(--teal);color:var(--teal)}
-.agencies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.agency{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;font:inherit;text-align:center;color:var(--ink)}
+.locator{display:grid;grid-template-columns:290px 1fr;gap:22px}
+.agencies{display:flex;flex-direction:column;gap:8px}
+@media(max-width:760px){.locator{grid-template-columns:1fr}}
+.agency{display:flex;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;text-align:left;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;font:inherit;text-align:center;color:var(--ink)}
 .agency:hover{border-color:var(--teal)}
 .agency.on{border-color:var(--accent);background:rgba(255,122,47,.14);box-shadow:0 0 0 1px var(--accent),0 10px 26px rgba(255,122,47,.18)}
-.badge{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.95rem;border:2px solid rgba(255,255,255,.25)}
-.agency b{font-size:.95rem;line-height:1.25}.agency small{color:var(--muted);font-size:.75rem}
+.badge{width:42px;height:42px;flex:0 0 42px;font-size:.8rem;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.95rem;border:2px solid rgba(255,255,255,.25)}
+.agency .txt{display:flex;flex-direction:column}.agency b{font-size:.95rem;line-height:1.25}.agency small{color:var(--muted);font-size:.75rem}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin:0 0 6px}
 input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:rgba(0,0,0,.35);color:var(--ink)}
@@ -74,12 +76,12 @@ th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.
 </div></div>
 
 <div class="card"><h2>Inmate Locator: pick an agency</h2>
-<div class="agencies" id="agencies"></div>
-<div style="margin-top:22px">
+<div class="locator"><div class="agencies" id="agencies"></div>
+<div>
 <div class="fields" id="fields"></div>
 <button class="go" onclick="go()">Search</button>
 <p class="note" id="msg"></p>
-</div></div>
+</div></div></div>
 
 <div class="card" id="results" style="display:none"></div>
 <p class="note">North Carolina and Nevada search official bulk data instantly in your browser, refreshed from the state files. Other agencies open their official locator. Always verify before acting.</p>
@@ -94,14 +96,14 @@ const AGENCIES=[
  {id:"WA",name:"Washington",sub:"Official site, prefilled",color:"#14635d",init:"WA",fields:["first","last","docid"]},
  {id:"CO",name:"Colorado",sub:"Official site, CAPTCHA",color:"#8a5a12",init:"CO",fields:["first","last","docid"]},
  {id:"LA",name:"Louisiana",sub:"Via VINE",color:"#6e2c35",init:"LA",fields:["first","last","docid"]},
- {id:"LASD",name:"LA County Sheriff",sub:"Official site",color:"#3d4a1f",init:"LASD",fields:["first","last","booking"]},
+ {id:"LASD",name:"LA County Sheriff",sub:"Official site",color:"#3d4a1f",init:"LASD",fields:["first","last","dob","booking"]},
  {id:"ICE",name:"ICE",sub:"Detainee locator",color:"#123a5c",init:"ICE",fields:["anumber","country"]},
  {id:"BOP",name:"Federal BOP",sub:"Official site",color:"#4a3b2f",init:"BOP",fields:["first","last","register"]}
 ];
 const FIELDS={
  first:["First name",""],last:["Last name",""],
  docid:["DOC / offender ID (optional)",""],gdcid:["GDC ID (optional)",""],
- scdc:["SCDC number (optional)",""],booking:["Booking number (optional)",""],
+ scdc:["SCDC number (optional)",""],booking:["Booking number (optional)",""],dob:["Date of birth","MM/DD/YYYY"],
  register:["BOP register number (optional)",""],
  anumber:["A-number","9 digits, for example 123456789"],
  country:["Country of birth","For example: Mexico, Israel, Ukraine"]
@@ -113,7 +115,7 @@ const MANUAL={
  SC:["South Carolina DOC","https://public.doc.state.sc.us/scdc-public/","Search by name or SCDC number. Current custody only."],
  CO:["Colorado DOC","https://www.doc.state.co.us/oss/index.php?ref=home","Enter name or DOC number and solve the counting challenge."],
  LA:["Louisiana via VINE","https://vinelink.vineapps.com/search/LA/Person","Search by name or ID, or set up custody-change notifications."],
- LASD:["LA County Sheriff Inmate Locator","https://app5.lasd.org/iic/","Search by booking number, or last name plus first name."],
+ LASD:["LA County Sheriff Inmate Locator","https://app5.lasd.org/iic/","Enter last name, first name, and date of birth, then solve the reCAPTCHA. New bookings do not appear for at least 2 hours. Phone: (213) 473-6100."],
  ICE:["ICE Detainee Locator","https://locator.ice.gov","Enter the A-number and country of birth, then answer the math question."],
  BOP:["Federal BOP","https://www.bop.gov/Locate","Name search has a reCAPTCHA. Register number search may be smoother."]
 };
@@ -124,7 +126,7 @@ function renderAgencies(){
  agenciesEl.innerHTML=AGENCIES.map(a=>
   `<button class="agency ${a.id===current.id?"on":""}" onclick="pick('${a.id}')">
    <span class="badge" style="background:${a.color}">${a.init}</span>
-   <b>${a.name}</b><small>${a.sub}</small></button>`).join("");
+   <span class="txt"><b>${a.name}</b><small>${a.sub}</small></span></button>`).join("");
 }
 function renderFields(){
  fieldsEl.innerHTML=current.fields.map(f=>
